@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>清洁生产报告编制工具</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/docx/8.5.0/docx.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- 侧边导航栏 -->
+        <nav class="sidebar">
+            <div class="logo">
+                <h2>清洁生产报告编制工具</h2>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item active" data-section="overview">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">概览</span>
+                </li>
+                <li class="nav-item" data-section="enterprise">
+                    <span class="nav-icon">🏭</span>
+                    <span class="nav-text">企业信息</span>
+                </li>
+                <li class="nav-item" data-section="production">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">生产工艺</span>
+                </li>
+                <li class="nav-item" data-section="resources">
+                    <span class="nav-icon">💧</span>
+                    <span class="nav-text">资源消耗</span>
+                </li>
+                <li class="nav-item" data-section="pollution">
+                    <span class="nav-icon">🌱</span>
+                    <span class="nav-text">污染物排放</span>
+                </li>
+                <li class="nav-item" data-section="solutions">
+                    <span class="nav-icon">💡</span>
+                    <span class="nav-text">清洁生产方案</span>
+                </li>
+                <li class="nav-item" data-section="analysis">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-text">数据分析</span>
+                </li>
+                <li class="nav-item" data-section="report">
+                    <span class="nav-icon">📄</span>
+                    <span class="nav-text">生成报告</span>
+                </li>
+            </ul>
+            <div class="nav-footer">
+                <button id="saveData" class="btn-secondary">💾 保存数据</button>
+                <button id="loadData" class="btn-secondary">📂 加载数据</button>
+                <input type="file" id="fileInput" accept=".json" style="display: none;">
+            </div>
+        </nav>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 概览页面 -->
+            <section id="overview" class="content-section active">
+                <h1>清洁生产报告编制概览</h1>
+                <div class="overview-cards">
+                    <div class="card">
+                        <h3>企业信息</h3>
+                        <div class="progress-bar">
+                            <div class="progress" id="enterpriseProgress"></div>
+                        </div>
+                        <p id="enterpriseStatus">未填写</p>
+                    </div>
+                    <div class="card">
+                        <h3>生产工艺</h3>
+                        <div class="progress-bar">
+                            <div class="progress" id="productionProgress"></div>
+                        </div>
+                        <p id="productionStatus">未填写</p>
+                    </div>
+                    <div class="card">
+                        <h3>资源消耗</h3>
+                        <div class="progress-bar">
+                            <div class="progress" id="resourcesProgress"></div>
+                        </div>
+                        <p id="resourcesStatus">未填写</p>
+                    </div>
+                    <div class="card">
+                        <h3>污染物排放</h3>
+                        <div class="progress-bar">
+                            <div class="progress" id="pollutionProgress"></div>
+                        </div>
+                        <p id="pollutionStatus">未填写</p>
+                    </div>
+                    <div class="card">
+                        <h3>清洁生产方案</h3>
+                        <div class="progress-bar">
+                            <div class="progress" id="solutionsProgress"></div>
+                        </div>
+                        <p id="solutionsStatus">未填写</p>
+                    </div>
+                </div>
+                <div class="quick-actions">
+                    <h2>快速操作</h2>
+                    <button class="btn-primary" onclick="showSection('enterprise')">开始填写企业信息</button>
+                    <button class="btn-primary" onclick="showSection('report')">生成报告</button>
+                </div>
+            </section>
+
+            <!-- 企业信息页面 -->
+            <section id="enterprise" class="content-section">
+                <h1>企业基本信息</h1>
+                <div class="form-container">
+                    <div class="form-section">
+                        <h2>基本概况</h2>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>企业名称 <span class="required">*</span></label>
+                                <input type="text" id="companyName" placeholder="请输入企业全称">
+                            </div>
+                            <div class="form-group">
+                                <label>统一社会信用代码</label>
+                                <input type="text" id="creditCode" placeholder="请输入统一社会信用代码">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>所属行业 <span class="required">*</span></label>
+                                <select id="industryType">
+                                    <option value="">请选择行业</option>
+                                    <option value="manufacturing">制造业</option>
+                                    <option value="chemical">化工行业</option>
+                                    <option value="textile">纺织印染</option>
+                                    <option value="food">食品加工</option>
+                                    <option value="electronics">电子行业</option>
+                                    <option value="metallurgy">冶金行业</option>
+                                    <option value="building">建材行业</option>
+                                    <option value="other">其他</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>企业规模</label>
+                                <select id="companyScale">
+                                    <option value="">请选择规模</option>
+                                    <option value="large">大型企业</option>
+                                    <option value="medium">中型企业</option>
+                                    <option value="small">小型企业</option>
+                                    <option value="micro">微型企业</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>成立时间</label>
+                                <input type="date" id="establishDate">
+                            </div>
+                            <div class="form-group">
+                                <label>员工人数</label>
+                                <input type="number" id="employeeCount" placeholder="请输入员工人数">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group full-width">
+                                <label>企业地址 <span class="required">*</span></label>
+                                <input type="text" id="companyAddress" placeholder="请输入详细地址">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>生产概况</h2>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>主要产品 <span class="required">*</span></label>
+                                <input type="text" id="mainProducts" placeholder="请输入主要产品名称">
+                            </div>
+                            <div class="form-group">
+                                <label>设计产能</label>
+                                <input type="text" id="designCapacity" placeholder="如：10000吨/年">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>年生产总值（万元）</label>
+                                <input type="number" id="annualOutput" placeholder="请输入年生产总值">
+                            </div>
+                            <div class="form-group">
+                                <label>主要原料</label>
+                                <input type="text" id="mainMaterials" placeholder="请输入主要原料">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>审核信息</h2>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>审核类型 <span class="required">*</span></label>
+                                <select id="auditType">
+                                    <option value="">请选择审核类型</option>
+                                    <option value="mandatory">强制性审核</option>
+                                    <option value="voluntary">自愿性审核</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>审核基准年 <span class="required">*</span></label>
+                                <input type="number" id="baseYear" placeholder="如：2023" min="2000" max="2100">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>审核开始日期</label>
+                                <input type="date" id="auditStartDate">
+                            </div>
+                            <div class="form-group">
+                                <label>审核结束日期</label>
+                                <input type="date" id="auditEndDate">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group full-width">
+                                <label>审核机构</label>
+                                <input type="text" id="auditOrganization" placeholder="请输入审核机构名称">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>联系人信息</h2>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>联系人姓名</label>
+                                <input type="text" id="contactName" placeholder="请输入联系人姓名">
+                            </div>
+                            <div class="form-group">
+                                <label>联系电话</label>
+                                <input type="tel" id="contactPhone" placeholder="请输入联系电话">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group full-width">
+                                <label>电子邮箱</label>
+                                <input type="email" id="contactEmail" placeholder="请输入电子邮箱">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button class="btn-primary" onclick="saveEnterpriseInfo()">保存企业信息</button>
+                    <button class="btn-secondary" onclick="showSection('production')">下一步：生产工艺</button>
+                </div>
+            </section>
+
+            <!-- 生产工艺页面 -->
+            <section id="production" class="content-section">
+                <h1>生产工艺分析</h1>
+                <div class="form-container">
+                    <div class="form-section">
+                        <h2>主要生产设备</h2>
+                        <table class="data-table" id="equipmentTable">
+                            <thead>
+                                <tr>
+                                    <th>序号</th>
+                                    <th>设备名称</th>
+                                    <th>规格型号</th>
+                                    <th>数量</th>
+                                    <th>功率(kW)</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td><input type="text" placeholder="设备名称"></td>
+                                    <td><input type="text" placeholder="规格型号"></td>
+                                    <td><input type="number" placeholder="数量"></td>
+                                    <td><input type="number" placeholder="功率" step="0.1"></td>
+                                    <td><button class="btn-delete" onclick="deleteRow(this)">删除</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <button class="btn-add" onclick="addEquipmentRow()">+ 添加设备</button>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>生产工艺流程</h2>
+                        <div class="form-group full-width">
+                            <label>工艺流程描述</label>
+                            <textarea id="processDescription" rows="6" placeholder="请详细描述生产工艺流程，包括各工序的输入、输出、控制参数等"></textarea>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>工艺流程图说明</label>
+                            <textarea id="processFlowChart" rows="4" placeholder="请描述工艺流程图的主要内容"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>原辅材料消耗</h2>
+                        <table class="data-table" id="materialTable">
+                            <thead>
+                                <tr>
+                                    <th>序号</th>
+                                    <th>材料名称</th>
+                                    <th>规格</th>
+                                    <th>年消耗量</th>
+                                    <th>单位</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td><input type="text" placeholder="材料名称"></td>
+                                    <td><input type="text" placeholder="规格"></td>
+                                    <td><input type="number" placeholder="年消耗量" step="0.01"></td>
+                                    <td>
+                                        <select>
+                                            <option value="t">吨</option>
+                                            <option value="kg">千克</option>
+                                            <option value="m3">立方米</option>
+                                            <option value="L">升</option>
+                                        </select>
+                                    </td>
+                                    <td><button class="btn-delete" onclick="deleteRow(this)">删除</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <button class="btn-add" onclick="addMaterialRow()">+ 添加材料</button>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button class="btn-secondary" onclick="showSection('enterprise')">上一步</button>
+                    <button class="btn-primary" onclick="saveProductionInfo()">保存生产信息</button>
+                    <button class="btn-secondary" onclick="showSection('resources')">下一步：资源消耗</button>
+                </div>
+            </section>
+
+            <!-- 资源消耗页面 -->
+            <section id="resources" class="content-section">
+                <h1>资源能源消耗分析</h1>
+                <div class="form-container">
+                    <div class="form-section">
+                        <h2>水资源消耗</h2>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>年用水总量（吨）</label>
+                                <input type="number" id="totalWater" placeholder="请输入年用水总量" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label>新鲜水用量（吨）</label>
+                                <input type="number" id="freshWater" placeholder="请输入新鲜水用量" step="0.01">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>循环水用量（吨）</label>
+                                <input type="number" id="recycledWater" placeholder="请输入循环水用量" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label>水重复利用率（%）</label>
+                                <input type="number" id="waterRecycleRate" placeholder="自动计算" readonly>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>废水排放量（吨）</label>
+                                <input type="number" id="wastewaterDischarge" placeholder="请输入废水排放量" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label>中水回用量（吨）</label>
+                                <input type="number" id="reclaimedWater" placeholder="请输入中水回用量" step="0.01">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>能源消耗</h2>
+                        <h3>电力消耗</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>年用电量（万kWh）</label>
+                                <input type="number" id="electricityConsumption" placeholder="请输入年用电量" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label>单位产品电耗</label>
+                                <input type="text" id="unitElectricity" placeholder="如：100 kWh/吨产品">
+                            </div>
+                        </div>
+
+                        <h3>煤炭消耗</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>年用煤量（吨）</label>
+                                <input type="number" id="coalConsumption" placeholder="请输入年用煤量" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label>煤炭热值（kJ/kg）</label>
+                                <input type="number" id="coalHeatValue" placeholder="如：20900" step="1">
+                            </div>
+                        </div>
+
+                        <h3>天然气消耗</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>年用气量（立方米）</label>
+                                <input type="number" id="gasConsumption" placeholder="请输入年用气量" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label>单位产品气耗</label>
+                                <input type="text" id="unitGasConsumption" placeholder="如：50 m³/吨产品">
+                            </div>
+                        </div>
+
+                        <h3>其他能源</h3>
+                        <table class="data-table" id="energyTable">
+                            <thead>
+                                <tr>
+                                    <th>序号</th>
+                                    <th>能源类型</th>
+                                    <th>年消耗量</th>
+                                    <th>单位</th>
+                                    <th>折标煤系数</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td><input type="text" placeholder="如：柴油"></td>
+                                    <td><input type="number" placeholder="年消耗量" step="0.01"></td>
+                                    <td>
+                                        <select>
+                                            <option value="t">吨</option>
+                                            <option value="L">升</option>
+                                            <option value="m3">立方米</option>
+                                        </select>
+                                    </td>
+                                    <td><input type="number" placeholder="折标煤系数" step="0.0001"></td>
+                                    <td><button class="btn-delete" onclick="deleteRow(this)">删除</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <button class="btn-add" onclick="addEnergyRow()">+ 添加能源</button>
+
+                        <div class="form-row summary-row">
+                            <div class="form-group">
+                                <label>综合能耗（吨标煤）</label>
+                                <input type="number" id="totalEnergy" placeholder="自动计算" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>单位产品综合能耗</label>
+                                <input type="text" id="unitEnergyConsumption" placeholder="自动计算" readonly>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button class="btn-secondary" onclick="showSection('production')">上一步</button>
+                    <button class="btn-primary" onclick="saveResourcesInfo()">保存资源信息</button>
+                    <button class="btn-secondary" onclick="showSection('pollution')">下一步：污染物排放</button>
+                </div>
+            </section>
+
+            <!-- 污染物排放页面 -->
+            <section id="pollution" class="content-section">
+                <h1>污染物排放分析</h1>
+                <div class="form-container">
+                    <div class="form-section">
+                        <h2>废水排放</h2>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>废水排放量（吨/年）</label>
+                                <input type="number" id="wastewaterAmount" placeholder="请输入废水排放量" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label>废水处理设施</label>
+                                <input type="text" id="wastewaterFacility" placeholder="请输入废水处理设施">
+                            </div>
+                        </div>
+                        <h3>主要污染物</h3>
+                        <table class="data-table" id="wastewaterPollutantTable">
+                            <thead>
+                                <tr>
+                                    <th>序号</th>
+                                    <th>污染物名称</th>
+                                    <th>产生浓度(mg/L)</th>
+                                    <th>排放浓度(mg/L)</th>
+                                    <th>排放量(吨/年)</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td><input type="text" placeholder="如：COD"></td>
+                                    <td><input type="number" placeholder="产生浓度" step="0.01"></td>
+                                    <td><input type="number" placeholder="排放浓度" step="0.01"></td>
+                                    <td><input type="number" placeholder="排放量" step="0.001"></td>
+                                    <td><button class="btn-delete" onclick="deleteRow(this)">删除</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <button class="btn-add" onclick="addWastewaterPollutantRow()">+ 添加污染物</button>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>废气排放</h2>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>废气排放方式</label>
+                                <select id="emissionMethod">
+                                    <option value="">请选择</option>
+                                    <option value="organized">有组织排放</option>
+                                    <option value="unorganized">无组织排放</option>
+                                    <option value="both">两者兼有</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>废气处理设施</label>
+                                <input type="text" id="wasteGasFacility" placeholder="请输入废气处理设施">
+                            </div>
+                        </div>
+                        <h3>主要污染物</h3>
+                        <table class="data-table" id="wasteGasPollutantTable">
+                            <thead>
+                                <tr>
+                                    <th>序号</th>
+                                    <th>污染物名称</th>
+                                    <th>产生量(吨/年)</th>
+                                    <th>排放量(吨/年)</th>
+                                    <th>去除效率(%)</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td><input type="text" placeholder="如：VOCs"></td>
+                                    <td><input type="number" placeholder="产生量" step="0.01"></td>
+                                    <td><input type="number" placeholder="排放量" step="0.01"></td>
+                                    <td><input type="number" placeholder="去除效率" step="0.1"></td>
+                                    <td><button class="btn-delete" onclick="deleteRow(this)">删除</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <button class="btn-add" onclick="addWasteGasPollutantRow()">+ 添加污染物</button>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>固体废物</h2>
+                        <h3>一般工业固废</h3>
+                        <table class="data-table" id="generalWasteTable">
+                            <thead>
+                                <tr>
+                                    <th>序号</th>
+                                    <th>废物名称</th>
+                                    <th>产生量(吨/年)</th>
+                                    <th>处置方式</th>
+                                    <th>处置量(吨/年)</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td><input type="text" placeholder="废物名称"></td>
+                                    <td><input type="number" placeholder="产生量" step="0.01"></td>
+                                    <td><input type="text" placeholder="如：回收利用"></td>
+                                    <td><input type="number" placeholder="处置量" step="0.01"></td>
+                                    <td><button class="btn-delete" onclick="deleteRow(this)">删除</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <button class="btn-add" onclick="addGeneralWasteRow()">+ 添加一般固废</button>
+
+                        <h3>危险废物</h3>
+                        <table class="data-table" id="hazardousWasteTable">
+                            <thead>
+                                <tr>
+                                    <th>序号</th>
+                                    <th>废物名称</th>
+                                    <th>废物代码</th>
+                                    <th>产生量(吨/年)</th>
+                                    <th>处置方式</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td><input type="text" placeholder="废物名称"></td>
+                                    <td><input type="text" placeholder="如：HW08"></td>
+                                    <td><input type="number" placeholder="产生量" step="0.01"></td>
+                                    <td><input type="text" placeholder="如：委托处置"></td>
+                                    <td><button class="btn-delete" onclick="deleteRow(this)">删除</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <button class="btn-add" onclick="addHazardousWasteRow()">+ 添加危险废物</button>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button class="btn-secondary" onclick="showSection('resources')">上一步</button>
+                    <button class="btn-primary" onclick="savePollutionInfo()">保存排放信息</button>
+                    <button class="btn-secondary" onclick="showSection('solutions')">下一步：清洁生产方案</button>
+                </div>
+            </section>
+
+            <!-- 清洁生产方案页面 -->
+            <section id="solutions" class="content-section">
+                <h1>清洁生产方案管理</h1>
+                <div class="form-container">
+                    <div class="form-section">
+                        <h2>方案录入</h2>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>方案名称 <span class="required">*</span></label>
+                                <input type="text" id="solutionName" placeholder="请输入方案名称">
+                            </div>
+                            <div class="form-group">
+                                <label>方案类型 <span class="required">*</span></label>
+                                <select id="solutionType">
+                                    <option value="">请选择类型</option>
+                                    <option value="key">重点方案（中高费）</option>
+                                    <option value="general">一般方案（无低费）</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group full-width">
+                                <label>方案内容描述</label>
+                                <textarea id="solutionDescription" rows="3" placeholder="请详细描述方案内容"></textarea>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>所属环节</label>
+                                <select id="solutionSection">
+                                    <option value="">请选择环节</option>
+                                    <option value="raw">原辅材料</option>
+                                    <option value="process">生产工艺</option>
+                                    <option value="equipment">设备维护</option>
+                                    <option value="management">管理优化</option>
+                                    <option value="product">产品改进</option>
+                                    <option value="waste">废弃物处理</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>预计投资（万元）</label>
+                                <input type="number" id="solutionInvestment" placeholder="请输入预计投资" step="0.01">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>预计节能量（吨标煤/年）</label>
+                                <input type="number" id="solutionEnergySaving" placeholder="请输入节能量" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label>预计节水（吨/年）</label>
+                                <input type="number" id="solutionWaterSaving" placeholder="请输入节水量" step="0.01">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>预计减污（吨/年）</label>
+                                <input type="number" id="solutionPollutionReduction" placeholder="请输入减污量" step="0.01">
+                                <small>污染物削减量</small>
+                            </div>
+                            <div class="form-group">
+                                <label>预计经济效益（万元/年）</label>
+                                <input type="number" id="solutionBenefit" placeholder="请输入经济效益" step="0.01">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group full-width">
+                                <label>技术可行性分析</label>
+                                <textarea id="technicalFeasibility" rows="3" placeholder="请描述技术可行性"></textarea>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group full-width">
+                                <label>经济可行性分析</label>
+                                <textarea id="economicFeasibility" rows="3" placeholder="请描述经济可行性，包括投资回收期等"></textarea>
+                            </div>
+                        </div>
+                        <button class="btn-primary" onclick="addSolution()">添加方案</button>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>方案列表</h2>
+                        <table class="data-table" id="solutionsTable">
+                            <thead>
+                                <tr>
+                                    <th>序号</th>
+                                    <th>方案名称</th>
+                                    <th>类型</th>
+                                    <th>投资(万元)</th>
+                                    <th>节能(吨标煤)</th>
+                                    <th>经济效益(万元)</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- 动态添加 -->
+                            </tbody>
+                        </table>
+                        <div class="summary-box">
+                            <h3>方案汇总</h3>
+                            <div class="summary-grid">
+                                <div class="summary-item">
+                                    <span class="label">方案总数：</span>
+                                    <span class="value" id="totalSolutions">0</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="label">重点方案：</span>
+                                    <span class="value" id="keySolutions">0</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="label">一般方案：</span>
+                                    <span class="value" id="generalSolutions">0</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="label">总投资：</span>
+                                    <span class="value" id="totalInvestment">0 万元</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="label">总节能量：</span>
+                                    <span class="value" id="totalEnergySaving">0 吨标煤</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="label">总经济效益：</span>
+                                    <span class="value" id="totalBenefit">0 万元/年</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button class="btn-secondary" onclick="showSection('pollution')">上一步</button>
+                    <button class="btn-primary" onclick="saveSolutionsInfo()">保存方案信息</button>
+                    <button class="btn-secondary" onclick="showSection('analysis')">下一步：数据分析</button>
+                </div>
+            </section>
+
+            <!-- 数据分析页面 -->
+            <section id="analysis" class="content-section">
+                <h1>数据分析与可视化</h1>
+                <div class="form-container">
+                    <div class="form-section">
+                        <h2>资源消耗分析</h2>
+                        <div class="chart-container">
+                            <canvas id="resourceChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>能源结构分析</h2>
+                        <div class="chart-container">
+                            <canvas id="energyChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>污染物排放分析</h2>
+                        <div class="chart-container">
+                            <canvas id="pollutionChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>清洁生产方案效益分析</h2>
+                        <div class="chart-container">
+                            <canvas id="solutionChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>关键指标汇总</h2>
+                        <div class="metrics-grid">
+                            <div class="metric-card">
+                                <h4>单位产品综合能耗</h4>
+                                <p class="metric-value" id="metricUnitEnergy">-</p>
+                                <p class="metric-compare">行业基准：待设定</p>
+                            </div>
+                            <div class="metric-card">
+                                <h4>水重复利用率</h4>
+                                <p class="metric-value" id="metricWaterRecycle">-</p>
+                                <p class="metric-compare">行业基准：≥85%</p>
+                            </div>
+                            <div class="metric-card">
+                                <h4>清洁生产水平</h4>
+                                <p class="metric-value" id="metricLevel">待评估</p>
+                                <p class="metric-compare">目标：国内先进水平</p>
+                            </div>
+                            <div class="metric-card">
+                                <h4>方案投资回收期</h4>
+                                <p class="metric-value" id="metricPayback">-</p>
+                                <p class="metric-compare">目标：≤3年</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button class="btn-secondary" onclick="showSection('solutions')">上一步</button>
+                    <button class="btn-primary" onclick="updateCharts()">刷新图表</button>
+                    <button class="btn-secondary" onclick="showSection('report')">下一步：生成报告</button>
+                </div>
+            </section>
+
+            <!-- 生成报告页面 -->
+            <section id="report" class="content-section">
+                <h1>生成清洁生产审核报告</h1>
+                <div class="form-container">
+                    <div class="form-section">
+                        <h2>报告配置</h2>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>报告版本</label>
+                                <select id="reportVersion">
+                                    <option value="draft">送审稿</option>
+                                    <option value="final">实施稿</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>报告日期</label>
+                                <input type="date" id="reportDate">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group full-width">
+                                <label>报告编制单位</label>
+                                <input type="text" id="reportOrganization" placeholder="请输入报告编制单位">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group full-width">
+                                <label>报告编制人员</label>
+                                <input type="text" id="reportAuthors" placeholder="请输入编制人员姓名，多人用逗号分隔">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>数据完整性检查</h2>
+                        <div class="checklist" id="dataChecklist">
+                            <div class="check-item" data-section="enterprise">
+                                <span class="check-icon">⭕</span>
+                                <span class="check-text">企业基本信息</span>
+                                <span class="check-status">未填写</span>
+                            </div>
+                            <div class="check-item" data-section="production">
+                                <span class="check-icon">⭕</span>
+                                <span class="check-text">生产工艺信息</span>
+                                <span class="check-status">未填写</span>
+                            </div>
+                            <div class="check-item" data-section="resources">
+                                <span class="check-icon">⭕</span>
+                                <span class="check-text">资源消耗数据</span>
+                                <span class="check-status">未填写</span>
+                            </div>
+                            <div class="check-item" data-section="pollution">
+                                <span class="check-icon">⭕</span>
+                                <span class="check-text">污染物排放数据</span>
+                                <span class="check-status">未填写</span>
+                            </div>
+                            <div class="check-item" data-section="solutions">
+                                <span class="check-icon">⭕</span>
+                                <span class="check-text">清洁生产方案</span>
+                                <span class="check-status">未填写</span>
+                            </div>
+                        </div>
+                        <button class="btn-secondary" onclick="checkDataCompleteness()">检查数据完整性</button>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>生成报告</h2>
+                        <div class="report-options">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="includeCharts" checked>
+                                <span>包含数据图表</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="includeTables" checked>
+                                <span>包含数据表格</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="includeAnalysis" checked>
+                                <span>包含分析结论</span>
+                            </label>
+                        </div>
+                        <div class="report-actions">
+                            <button class="btn-primary btn-large" onclick="generateReport()">📄 生成Word报告</button>
+                            <button class="btn-secondary btn-large" onclick="generateReportPreview()">👁️ 预览报告内容</button>
+                        </div>
+                    </div>
+
+                    <div class="form-section" id="previewSection" style="display: none;">
+                        <h2>报告预览</h2>
+                        <div class="report-preview" id="reportPreview">
+                            <!-- 动态生成预览内容 -->
+                        </div>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button class="btn-secondary" onclick="showSection('analysis')">上一步</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
